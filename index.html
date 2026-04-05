@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Lotka-Volterra PHET | Dulce Sanchez</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#05080d;--bg1:#080d14;--bg2:#0c1420;--bg3:#111c2a;
+  --b1:#1a2a3a;--b2:#223040;
+  --g:#00e5a0;--g2:#00b87a;--g3:#005a3a;--g4:#002a1a;
+  --r:#ff3860;--r2:#cc2244;--r3:#660018;--r4:#2a000a;
+  --b:#33bbff;--b2:#1199dd;--b3:#0a4a7a;--b4:#031828;
+  --y:#ffcc00;--y2:#cc9900;--y3:#665500;--y4:#2a2000;
+  --p:#bb88ff;--p2:#8844dd;--p3:#441a88;--p4:#1a0838;
+  --text:#ccdde8;--text2:#7a9ab0;--text3:#3a5a70;
+  --mono:'JetBrains Mono',monospace;
+}
+html,body{width:100%;background:var(--bg0);color:var(--text);font-family:var(--mono);font-size:11px}
+
+/* INTRO */
+#intro{position:fixed;inset:0;background:var(--bg0);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+#ic{position:absolute;inset:0}
+.ic{position:relative;z-index:2;text-align:center}
+.ititle{font-family:'Inter',sans-serif;font-size:36px;font-weight:700;color:var(--text);margin-bottom:8px}
+.ititle span{color:var(--g)}
+.ieq{font-size:14px;color:var(--text2);margin-bottom:6px;letter-spacing:.5px}
+.isub{font-size:10px;color:var(--text3);margin-bottom:32px}
+.ibtn{font-family:var(--mono);font-size:13px;font-weight:700;padding:13px 48px;background:var(--g4);border:1px solid var(--g3);color:var(--g);border-radius:6px;cursor:pointer;letter-spacing:1px;text-transform:uppercase}
+.ibtn:hover{background:var(--g3)}
+.istu{margin-top:24px;font-size:9px;color:var(--text3);line-height:2}
+.istu b{color:var(--text2)}
+.steps{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:900px;position:relative;z-index:2;padding:0 16px}
+.sc{background:rgba(12,20,32,.92);border:1px solid var(--b1);border-radius:8px;padding:12px 14px;min-width:130px;text-align:center;opacity:0;transform:translateY(16px);transition:all .4s}
+.sc.show{opacity:1;transform:translateY(0)}
+.sc.hi{border-color:var(--g3);box-shadow:0 0 14px rgba(0,229,160,.12)}
+.sc-n{font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.sc-ic{font-size:20px;margin-bottom:5px}
+.sc-t{font-size:10px;font-weight:700;color:var(--text);margin-bottom:3px}
+.sc-d{font-size:8px;color:var(--text3);line-height:1.5}
+.sc-e{font-size:9px;color:var(--g);margin-top:4px}
+
+/* APP */
+.app{display:flex;flex-direction:column;gap:6px;padding:10px}
+.tbar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:9px 14px;background:var(--bg1);border:1px solid var(--b1);border-radius:8px}
+.dots{display:flex;gap:5px}
+.dot{width:11px;height:11px;border-radius:50%}
+.dot.r{background:#ff5f56}.dot.y{background:#ffbd2e}.dot.g{background:#27c93f}
+.tc{text-align:center}
+.tm{font-family:'Inter',sans-serif;font-size:14px;font-weight:700;color:#e0f0ff}
+.ts{font-size:9px;color:var(--text3);margin-top:1px}
+.bgs{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.bg{font-size:8px;padding:2px 8px;border-radius:3px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;border:1px solid}
+.bg-g{background:var(--g4);color:var(--g);border-color:var(--g3)}
+.bg-b{background:var(--b4);color:var(--b);border-color:var(--b3)}
+.bg-y{background:var(--y4);color:var(--y);border-color:var(--y3)}
+.bg-p{background:var(--p4);color:var(--p);border-color:var(--p3)}
+
+.body{display:grid;grid-template-columns:1fr 265px;gap:6px}
+.mc{display:flex;flex-direction:column;gap:6px}
+
+/* SCENE */
+.sw{position:relative;border:1px solid var(--b1);border-radius:8px;overflow:hidden;background:#03060a}
+canvas#eco{display:block;width:100%}
+.so{position:absolute;inset:0;pointer-events:none}
+.hud{position:absolute;font-size:9px}
+.hb{background:rgba(5,8,13,.92);border:1px solid var(--b2);border-radius:5px;padding:7px 10px}
+.htl{top:10px;left:10px}.htl .hb{border-left:2px solid var(--g2)}
+.hr2{display:flex;align-items:center;gap:5px;line-height:2}
+.hl{color:var(--text3);min-width:66px}.hv{font-weight:700}
+.hv.g{color:var(--g)}.hv.r{color:var(--r)}.hv.b{color:var(--b)}.hv.y{color:var(--y)}.hv.p{color:var(--p)}
+.htr{top:10px;right:10px}.htr .hb{border-right:2px solid var(--b2);min-width:144px}
+.bi{margin-bottom:6px}.bi:last-child{margin-bottom:0}
+.bt{display:flex;justify-content:space-between;margin-bottom:2px;font-size:8px}
+.bl{color:var(--text3);text-transform:uppercase;letter-spacing:.4px}
+.bv{font-weight:700}
+.bt2{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.bf{height:100%;border-radius:2px;transition:width .3s}
+.hbl{bottom:10px;left:10px}.hbl .hb{border-left:2px solid var(--b2);min-width:205px}
+.ct{font-size:8px;font-weight:700;color:var(--b);text-transform:uppercase;letter-spacing:.9px;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:4px}
+.ct::before{content:'';width:3px;height:9px;background:var(--b2);border-radius:2px;display:inline-block}
+.cr{display:flex;gap:5px;line-height:1.9;font-size:8.5px}
+.ck{color:var(--text3);min-width:60px}.cv{color:var(--text);font-weight:500}
+.hbr{bottom:10px;right:10px}.hbr .hb{border-right:2px solid var(--g3);font-size:8px;line-height:1.85;max-width:185px}
+.eqt{font-size:8px;font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;padding-bottom:3px;border-bottom:1px solid var(--b1)}
+.ekw{color:var(--y)}.efn{color:var(--g)}.evl{color:var(--b);font-weight:700}
+
+/* METRICS */
+.mr{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.met{background:var(--bg1);border:1px solid var(--b1);border-radius:6px;padding:7px 5px;text-align:center;position:relative;overflow:hidden}
+.met::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px 2px 0 0}
+.met.mg::before{background:var(--g2)}.met.mr2::before{background:var(--r2)}.met.mb::before{background:var(--b2)}.met.my::before{background:var(--y2)}
+.ml{font-size:7px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px}
+.mv{font-size:19px;font-weight:700;line-height:1}
+.mu{font-size:7px;color:var(--text3);margin-top:1px}
+
+/* CHART PANEL */
+.cp{background:var(--bg1);border:1px solid var(--b1);border-radius:8px;padding:11px}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cht{font-size:8px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.ctabs{display:flex;gap:3px}
+.ctab{font-size:8px;padding:3px 9px;border-radius:4px;border:1px solid var(--b1);background:transparent;color:var(--text3);cursor:pointer;font-family:var(--mono);font-weight:700;text-transform:uppercase;letter-spacing:.4px;transition:all .12s}
+.ctab.on{background:var(--g4);border-color:var(--g3);color:var(--g)}
+.cleg{display:flex;gap:9px;margin-bottom:7px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:3px;font-size:8px;color:var(--text3)}
+.lsq{width:7px;height:7px;border-radius:1px;display:inline-block}
+.cc{position:relative;height:190px}
+.sb{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;padding:4px 7px;background:var(--bg2);border-radius:4px;border:1px solid var(--b1);font-size:8px;color:var(--text3)}
+.sb b{color:var(--text2)}
+
+/* SIDEBAR */
+.sb2{display:flex;flex-direction:column;gap:5px}
+.pan{background:var(--bg1);border:1px solid var(--b1);border-radius:7px;padding:10px}
+.pt{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:4px}
+.pt::before{content:'';width:3px;height:10px;border-radius:2px;display:inline-block}
+.ptb::before{background:var(--b2)}.ptb{color:var(--b)}
+.ptg::before{background:var(--g2)}.ptg{color:var(--g)}
+.pty::before{background:var(--y2)}.pty{color:var(--y)}
+.ptp::before{background:var(--p2)}.ptp{color:var(--p)}
+.srow{margin-bottom:7px}.srow:last-child{margin-bottom:0}
+.slab{display:flex;justify-content:space-between;font-size:9px;margin-bottom:2px;color:var(--text2)}
+.sv{color:var(--text);font-weight:700;min-width:34px;text-align:right}
+input[type=range]{width:100%;height:3px;accent-color:var(--g);cursor:pointer}
+.brow{display:flex;gap:5px}
+.btn{font-size:9px;padding:7px 0;border-radius:5px;font-family:var(--mono);font-weight:700;letter-spacing:.5px;text-transform:uppercase;flex:1;cursor:pointer;border:1px solid;transition:all .12s}
+.bplay{background:var(--g4);border-color:var(--g3);color:var(--g)}.bplay:hover{background:var(--g3)}
+.brst{background:var(--r4);border-color:var(--r3);color:var(--r)}.brst:hover{background:var(--r3)}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pb{font-size:8px;padding:5px 3px;border-radius:4px;border:1px solid var(--b1);background:var(--bg2);color:var(--text3);cursor:pointer;font-family:var(--mono);font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:.3px;transition:all .12s}
+.pb:hover{background:var(--bg3);color:var(--text);border-color:var(--b2)}
+.lpc{font-size:8px;line-height:1.9;font-family:var(--mono);padding:8px;background:var(--bg0);border-radius:5px;border:1px solid var(--b1)}
+.lpc .lcm{color:var(--text3)}.lpc .lkw{color:var(--y)}.lpc .lfn{color:var(--g)}.lpc .lvl{color:var(--b);font-weight:700}.lpc .lop{color:var(--r2)}
+.lsep{display:block;height:1px;background:var(--b1);margin:5px 0}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+  <canvas id="ic"></canvas>
+  <div class="ic">
+    <div style="font-size:11px;color:var(--text3);letter-spacing:2px;margin-bottom:20px;text-transform:uppercase">Universidad Politecnica de Atlautla</div>
+    <div class="ititle">Modelo <span>Depredador-Presa</span><br>Lotka-Volterra</div>
+    <div style="height:20px"></div>
+    <div class="ieq">dx/dt = ax - bxy &nbsp;&nbsp; dy/dt = -gy + dxy</div>
+    <div class="isub">Actividad 3.2.2 - Aplicaciones de la Transformada de LaPlace - Ecuaciones Diferenciales</div>
+    <button class="ibtn" id="ibtn">&#9654; Iniciar simulador</button>
+    <div class="istu"><b>Dulce Maria Sanchez Fragozo</b> &nbsp;|&nbsp; Grupo 151 &nbsp;|&nbsp; T.I<br>Docente: Garcia Lara Javier &nbsp;|&nbsp; 2026</div>
+  </div>
+  <div class="steps" id="steps"></div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app" style="display:none">
+<div class="tbar">
+  <div class="dots"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div></div>
+  <div class="tc">
+    <div class="tm">Simulador Depredador-Presa &mdash; Lotka-Volterra</div>
+    <div class="ts">Actividad 3.2.2 &bull; Transformada de LaPlace &bull; UPAtlautla 2026</div>
+  </div>
+  <div class="bgs">
+    <span class="bg bg-g">EDO</span><span class="bg bg-b">LaPlace</span>
+    <span class="bg bg-y">RK4</span><span class="bg bg-p">PHET</span>
+  </div>
+</div>
+
+<div class="body">
+<div class="mc">
+  <div class="sw">
+    <canvas id="eco"></canvas>
+    <div class="so">
+      <div class="hud htl"><div class="hb">
+        <div class="hr2"><span class="hl">x(t) presas</span><span class="hv g" id="hx">10.00</span><span class="hl">k</span></div>
+        <div class="hr2"><span class="hl">y(t) depred.</span><span class="hv r" id="hy">5.00</span><span class="hl">k</span></div>
+        <div class="hr2"><span class="hl">tiempo</span><span class="hv y" id="ht">0.00</span><span class="hl">anos</span></div>
+        <div class="hr2"><span class="hl">periodo T</span><span class="hv b" id="hT">--</span><span class="hl">a</span></div>
+        <div class="hr2"><span class="hl">frec. w</span><span class="hv p" id="hw">--</span><span class="hl">rad/a</span></div>
+      </div></div>
+      <div class="hud htr"><div class="hb">
+        <div class="bi"><div class="bt"><span class="bl">Presas</span><span class="bv hv g" id="bpv">10k</span></div><div class="bt2"><div class="bf" id="bp" style="width:20%;background:var(--g)"></div></div></div>
+        <div class="bi"><div class="bt"><span class="bl">Depredadores</span><span class="bv hv r" id="bdv">5k</span></div><div class="bt2"><div class="bf" id="bd" style="width:20%;background:var(--r)"></div></div></div>
+        <div class="bi"><div class="bt"><span class="bl">Equilibrio x*</span><span class="bv hv b" id="bev">20k</span></div><div class="bt2"><div class="bf" id="be" style="width:50%;background:var(--b)"></div></div></div>
+        <div class="bi"><div class="bt"><span class="bl">Conserv. H</span><span class="bv hv y" id="bhv">--</span></div><div class="bt2"><div class="bf" id="bh" style="width:80%;background:var(--y)"></div></div></div>
+      </div></div>
+      <div class="hud hbl"><div class="hb">
+        <div class="ct">Identificacion del proyecto</div>
+        <div class="cr"><span class="ck">Nombre</span><span class="cv">Dulce M. Sanchez Fragozo</span></div>
+        <div class="cr"><span class="ck">Grupo</span><span class="cv">151</span></div>
+        <div class="cr"><span class="ck">Carrera</span><span class="cv">T.I - Tecnologias de la Informacion</span></div>
+        <div class="cr"><span class="ck">Materia</span><span class="cv">Ecuaciones Diferenciales</span></div>
+        <div class="cr"><span class="ck">Docente</span><span class="cv">Garcia Lara Javier</span></div>
+        <div class="cr"><span class="ck">Institucion</span><span class="cv">UPAtlautla</span></div>
+        <div class="cr"><span class="ck">Actividad</span><span class="cv">3.2.2 - Transformada LaPlace</span></div>
+      </div></div>
+      <div class="hud hbr"><div class="hb">
+        <div class="eqt">Sistema EDO en vivo</div>
+        <div>dx/dt = <span class="efn">a</span>x - <span class="efn">b</span>xy</div>
+        <div>dy/dt = -<span class="efn">g</span>y + <span class="efn">d</span>xy</div>
+        <div style="margin:4px 0;border-top:1px solid var(--b1)"></div>
+        <div>x* = <span class="evl" id="exeq">20.0</span>  y* = <span class="evl" id="eyeq">10.0</span></div>
+        <div>w = <span class="evl" id="eomg">1.2247</span> rad/a</div>
+        <div>lam = +-j<span class="evl" id="elam">1.2247</span></div>
+        <div>T = <span class="evl" id="eper">5.130</span> anos</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="mr">
+    <div class="met mg"><div class="ml">Presas x(t)</div><div class="mv" style="color:var(--g)" id="mx">10.0</div><div class="mu">miles</div></div>
+    <div class="met mr2"><div class="ml">Depredadores y(t)</div><div class="mv" style="color:var(--r)" id="my">5.0</div><div class="mu">miles</div></div>
+    <div class="met mb"><div class="ml">Equilibrio x*</div><div class="mv" style="color:var(--b)" id="mxe">20.0</div><div class="mu">miles</div></div>
+    <div class="met mb"><div class="ml">Equilibrio y*</div><div class="mv" style="color:var(--b)" id="mye">10.0</div><div class="mu">miles</div></div>
+    <div class="met my"><div class="ml">Periodo T</div><div class="mv" style="color:var(--y)" id="mT">5.13</div><div class="mu">anos</div></div>
+    <div class="met my"><div class="ml">Frec. w</div><div class="mv" style="color:var(--y)" id="mw">1.225</div><div class="mu">rad/a</div></div>
+  </div>
+
+  <div class="cp">
+    <div class="ch">
+      <span class="cht">Analisis dinamico</span>
+      <div class="ctabs">
+        <button class="ctab on" onclick="setTab('t',this)">Temporales</button>
+        <button class="ctab" onclick="setTab('f',this)">Fase</button>
+        <button class="ctab" onclick="setTab('s',this)">Plano-s</button>
+        <button class="ctab" onclick="setTab('e',this)">Energia</button>
+      </div>
+    </div>
+    <div class="cleg" id="leg"></div>
+    <div class="cc"><canvas id="graph"></canvas></div>
+    <div class="sb" id="stl"></div>
+  </div>
+</div>
+
+<div class="sb2">
+  <div class="pan">
+    <div class="pt ptb">Parametros del modelo</div>
+    <div class="srow"><div class="slab"><span>alfa - reprod. presa</span><span class="sv" id="va">1.00</span></div><input type="range" id="sa" min="0.2" max="2.5" step="0.05" value="1.0" oninput="sp('a',+this.value,2)"></div>
+    <div class="srow"><div class="slab"><span>beta - depredacion</span><span class="sv" id="vb">0.10</span></div><input type="range" id="sb2" min="0.02" max="0.4" step="0.01" value="0.1" oninput="sp('b',+this.value,2)"></div>
+    <div class="srow"><div class="slab"><span>gamma - mort. depred.</span><span class="sv" id="vg">1.50</span></div><input type="range" id="sg" min="0.2" max="2.5" step="0.05" value="1.5" oninput="sp('g',+this.value,2)"></div>
+    <div class="srow"><div class="slab"><span>delta - efic. conv.</span><span class="sv" id="vd">0.075</span></div><input type="range" id="sd" min="0.01" max="0.25" step="0.005" value="0.075" oninput="sp('d',+this.value,3)"></div>
+  </div>
+  <div class="pan">
+    <div class="pt pty">Condiciones iniciales</div>
+    <div class="srow"><div class="slab"><span>x0 presas</span><span class="sv" id="vx0">10</span></div><input type="range" id="sx0" min="1" max="50" step="1" value="10" oninput="sp('x0',+this.value,0);rst()"></div>
+    <div class="srow"><div class="slab"><span>y0 depredadores</span><span class="sv" id="vy0">5</span></div><input type="range" id="sy0" min="1" max="25" step="1" value="5" oninput="sp('y0',+this.value,0);rst()"></div>
+    <div class="srow"><div class="slab"><span>Velocidad</span><span class="sv" id="vsp">4x</span></div><input type="range" id="ssp" min="1" max="8" step="1" value="4" oninput="SPD=+this.value;document.getElementById('vsp').textContent=this.value+'x'"></div>
+  </div>
+  <div class="pan">
+    <div class="pt ptp">Presets ecologicos</div>
+    <div class="pgrid">
+      <button class="pb" onclick="pre(1.0,0.1,1.5,0.075,10,5)">Clasico</button>
+      <button class="pb" onclick="pre(2.0,0.2,1.8,0.15,8,3)">Volatil</button>
+      <button class="pb" onclick="pre(0.6,0.04,0.8,0.04,20,8)">Estable</button>
+      <button class="pb" onclick="pre(1.5,0.3,0.8,0.2,5,15)">Crisis</button>
+      <button class="pb" onclick="pre(2.2,0.07,1.0,0.05,35,2)">Boom</button>
+      <button class="pb" onclick="pre(0.9,0.12,1.1,0.09,14,7)">Balanced</button>
+    </div>
+  </div>
+  <div class="brow">
+    <button class="btn bplay" id="brun" onclick="tog()">&#9654; Iniciar</button>
+    <button class="btn brst" onclick="rst()">&#8635; Reset</button>
+  </div>
+  <div class="pan" style="flex:1">
+    <div class="pt ptg">Analisis LaPlace en vivo</div>
+    <div class="lpc">
+<span class="lcm">/* 1. Sistema no lineal */</span><br>
+<span class="lkw">dx</span>/dt = ax - bxy<br>
+<span class="lkw">dy</span>/dt = -gy + dxy<br>
+<span class="lsep"></span>
+<span class="lcm">/* 2. Equilibrio */</span><br>
+x* = g/d = <span class="lvl" id="lxeq">20.00</span><br>
+y* = a/b = <span class="lvl" id="lyeq">10.00</span><br>
+<span class="lsep"></span>
+<span class="lcm">/* 3. Linealizacion */</span><br>
+du/dt = -bx*v<br>
+dv/dt = +dy*u<br>
+<span class="lsep"></span>
+<span class="lcm">/* 4. Dominio LaPlace */</span><br>
+s*U(s) = -bx* * V(s)<br>
+s*V(s) = +dy* * U(s)<br>
+<span class="lsep"></span>
+<span class="lcm">/* 5. Func. transferencia */</span><br>
+H(s) = <span class="lfn">w2</span>/(s2+<span class="lfn">w2</span>)<br>
+w2 = b*d*x*y* = <span class="lvl" id="lomg2">1.5000</span><br>
+w = <span class="lvl" id="lomg">1.2247</span> rad/a<br>
+<span class="lsep"></span>
+<span class="lcm">/* 6. Polos */</span><br>
+lam1 = +j<span class="lvl" id="llam">1.2247</span><br>
+lam2 = -j<span class="lvl" id="llam2">1.2247</span><br>
+Re(lam)=0 -> <span class="lfn">conservativo</span><br>
+T = <span class="lvl" id="lT">5.130</span> anos<br>
+<span class="lsep"></span>
+<span class="lcm">/* 7. Inv. LaPlace */</span><br>
+u(t)=u0*cos(wt)-(bx*/w)v0*sin<br>
+v(t)=v0*cos(wt)+(dy*/w)u0*sin<br>
+<span class="lsep"></span>
+<span class="lcm">/* 8. Integral primera */</span><br>
+H=dx-g*ln(x)+by-a*ln(y)<br>
+H = <span class="lvl" id="lHv">--</span>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+// ============================================================
+// INTRO
+// ============================================================
+var IC = document.getElementById('ic');
+var ic = IC.getContext('2d');
+var iW, iH, iParticles = [], iRunning = true;
+var phState = {x:15, y:5};
+var phTrail = [];
+
+var STEPS = [
+  {ic:'P',name:'Poblacion presa',desc:'Conejos crecen sin depredadores',eq:'dx/dt = ax'},
+  {ic:'D',name:'Depredacion',desc:'Encuentros reducen la presa',eq:'- bxy'},
+  {ic:'M',name:'Mortalidad',desc:'Depredadores mueren sin alimento',eq:'dy/dt = -gy'},
+  {ic:'R',name:'Reproduccion',desc:'Depredadores crecen al comer',eq:'+ dxy'},
+  {ic:'E',name:'Equilibrio',desc:'Sistema oscila alrededor de (x*,y*)',eq:'lam = +-jw'},
+  {ic:'L',name:'LaPlace',desc:'Linealizacion -> solucion analitica',eq:'H(s)=w2/(s2+w2)'}
+];
+
+function buildSteps() {
+  var row = document.getElementById('steps');
+  STEPS.forEach(function(s, i) {
+    var d = document.createElement('div');
+    d.className = 'sc';
+    d.id = 'sc' + i;
+    d.innerHTML = '<div class="sc-n">Paso ' + (i+1) + '</div>' +
+      '<div class="sc-ic" style="width:24px;height:24px;border-radius:50%;background:var(--g4);border:1px solid var(--g3);color:var(--g);display:flex;align-items:center;justify-content:center;margin:0 auto 5px;font-size:11px;font-weight:700">' + s.ic + '</div>' +
+      '<div class="sc-t">' + s.name + '</div>' +
+      '<div class="sc-d">' + s.desc + '</div>' +
+      '<div class="sc-e">' + s.eq + '</div>';
+    row.appendChild(d);
+  });
+}
+buildSteps();
+
+function resizeIC() {
+  IC.width = iW = window.innerWidth;
+  IC.height = iH = window.innerHeight;
+}
+resizeIC();
+window.addEventListener('resize', resizeIC);
+
+// Particles
+for (var i = 0; i < 100; i++) {
+  iParticles.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    vx: (Math.random() - 0.5) * 0.5,
+    vy: (Math.random() - 0.5) * 0.5,
+    r: Math.random() * 1.5 + 0.3,
+    life: Math.random() * 4,
+    maxLife: 3 + Math.random() * 4
+  });
+}
+
+function phStep() {
+  var a=1,b=0.1,g=1.5,d=0.075;
+  var dt = 0.04;
+  var x = phState.x, y = phState.y;
+  var k1x = a*x - b*x*y, k1y = -g*y + d*x*y;
+  var k2x = a*(x+dt/2*k1x) - b*(x+dt/2*k1x)*(y+dt/2*k1y);
+  var k2y = -g*(y+dt/2*k1y) + d*(x+dt/2*k1x)*(y+dt/2*k1y);
+  phState.x = Math.max(0.1, x + dt * k2x);
+  phState.y = Math.max(0.1, y + dt * k2y);
+  phTrail.push({x: phState.x, y: phState.y});
+  if (phTrail.length > 250) phTrail.shift();
+  if (phTrail.length > 20 && Math.abs(phState.x-15) < 0.5 && Math.abs(phState.y-5) < 0.3) {
+    phState = {x: 15 + (Math.random()-0.5)*6, y: 5 + (Math.random()-0.5)*3};
+  }
+}
+
+function drawIntroFrame() {
+  if (!iRunning) return;
+  ic.clearRect(0, 0, iW, iH);
+  ic.fillStyle = '#03050a';
+  ic.fillRect(0, 0, iW, iH);
+
+  // Grid
+  ic.strokeStyle = 'rgba(26,42,58,0.5)';
+  ic.lineWidth = 0.5;
+  for (var x = 0; x < iW; x += 60) {
+    ic.beginPath(); ic.moveTo(x,0); ic.lineTo(x,iH); ic.stroke();
+  }
+  for (var y = 0; y < iH; y += 60) {
+    ic.beginPath(); ic.moveTo(0,y); ic.lineTo(iW,y); ic.stroke();
+  }
+
+  // Phase portrait background
+  var cx = iW*0.5, cy = iH*0.4;
+  var sx = iW*0.016, sy = iH*0.022;
+  phStep();
+  if (phTrail.length > 2) {
+    for (var j = 1; j < phTrail.length; j++) {
+      var f = j / phTrail.length;
+      ic.strokeStyle = 'rgba(0,' + Math.round(80+f*140) + ',' + Math.round(80+f*50) + ',' + (f*0.22) + ')';
+      ic.lineWidth = f * 1.4;
+      ic.beginPath();
+      ic.moveTo(cx + (phTrail[j-1].x - 20)*sx, cy - (phTrail[j-1].y - 10)*sy);
+      ic.lineTo(cx + (phTrail[j].x - 20)*sx, cy - (phTrail[j].y - 10)*sy);
+      ic.stroke();
+    }
+    var last = phTrail[phTrail.length-1];
+    ic.fillStyle = '#00e5a0';
+    ic.beginPath();
+    ic.arc(cx+(last.x-20)*sx, cy-(last.y-10)*sy, 3, 0, Math.PI*2);
+    ic.fill();
+  }
+
+  // Particles
+  iParticles.forEach(function(p) {
+    p.life += 0.016;
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > iW || p.y < 0 || p.y > iH || p.life > p.maxLife) {
+      p.x = Math.random()*iW; p.y = Math.random()*iH;
+      p.life = 0; p.maxLife = 3+Math.random()*4;
+    }
+    var a = Math.sin(p.life / p.maxLife * Math.PI) * 0.5;
+    ic.fillStyle = 'rgba(0,180,120,' + a + ')';
+    ic.beginPath();
+    ic.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ic.fill();
+  });
+
+  // Connections
+  for (var i = 0; i < iParticles.length; i += 2) {
+    for (var j = i+2; j < iParticles.length; j += 2) {
+      var dx = iParticles[i].x - iParticles[j].x;
+      var dy = iParticles[i].y - iParticles[j].y;
+      var dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 90) {
+        ic.strokeStyle = 'rgba(0,100,70,' + (0.06*(1-dist/90)) + ')';
+        ic.lineWidth = 0.4;
+        ic.beginPath();
+        ic.moveTo(iParticles[i].x, iParticles[i].y);
+        ic.lineTo(iParticles[j].x, iParticles[j].y);
+        ic.stroke();
+      }
+    }
+  }
+
+  // Vignette
+  var vg = ic.createRadialGradient(iW/2,iH/2,iH*0.2,iW/2,iH/2,iH*0.8);
+  vg.addColorStop(0, 'transparent');
+  vg.addColorStop(1, 'rgba(3,5,10,0.75)');
+  ic.fillStyle = vg;
+  ic.fillRect(0, 0, iW, iH);
+
+  requestAnimationFrame(drawIntroFrame);
+}
+requestAnimationFrame(drawIntroFrame);
+
+// Step card animation
+var stepIdx = 0;
+function revealStep() {
+  var card = document.getElementById('sc' + stepIdx);
+  if (card) { card.classList.add('show'); setTimeout(function(){card.classList.add('hi');},80); setTimeout(function(){card.classList.remove('hi');},900); }
+  stepIdx = (stepIdx + 1) % STEPS.length;
+  setTimeout(revealStep, 680);
+}
+setTimeout(revealStep, 500);
+
+document.getElementById('ibtn').addEventListener('click', function() {
+  iRunning = false;
+  var intro = document.getElementById('intro');
+  intro.style.transition = 'opacity 0.5s';
+  intro.style.opacity = '0';
+  setTimeout(function() {
+    intro.style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    initSim();
+  }, 520);
+});
+
+// ============================================================
+// SIMULATOR
+// ============================================================
+var P = {a:1, b:0.1, g:1.5, d:0.075, x0:10, y0:5};
+var S = {x:10, y:5, t:0};
+var running = false, rafId = null, frameN = 0, SPD = 4;
+var HIS = {t:[0], x:[10], y:[5]};
+var tab = 't', chartObj = null;
+var animals = [];
+var EC, ec;
+var seed = 42;
+
+function rng() {
+  seed = (seed * 1664525 + 1013904223) >>> 0;
+  return seed / 4294967296;
+}
+
+function sp(k, v, d) {
+  P[k] = v;
+  document.getElementById('v'+k).textContent = v.toFixed(d);
+}
+
+function pre(a,b,g,d,x0,y0) {
+  document.getElementById('sa').value=a; sp('a',a,2);
+  document.getElementById('sb2').value=b; sp('b',b,2);
+  document.getElementById('sg').value=g; sp('g',g,2);
+  document.getElementById('sd').value=d; sp('d',d,3);
+  document.getElementById('sx0').value=x0; sp('x0',x0,0);
+  document.getElementById('sy0').value=y0; sp('y0',y0,0);
+  rst();
+}
+
+function calcEq() { return [P.g/P.d, P.a/P.b]; }
+function calcW() { var e=calcEq(); return Math.sqrt(P.b*P.d*e[0]*e[1]); }
+function calcT() { var w=calcW(); return w>0 ? 2*Math.PI/w : 0; }
+function calcH(x,y) { return P.d*x - P.g*Math.log(Math.max(x,0.001)) + P.b*y - P.a*Math.log(Math.max(y,0.001)); }
+
+// RK4 integrator
+function rk4step(n) {
+  var dt = 0.015;
+  for (var i = 0; i < n; i++) {
+    var x=S.x, y=S.y;
+    var k1x=P.a*x-P.b*x*y, k1y=-P.g*y+P.d*x*y;
+    var k2x=P.a*(x+dt/2*k1x)-P.b*(x+dt/2*k1x)*(y+dt/2*k1y);
+    var k2y=-P.g*(y+dt/2*k1y)+P.d*(x+dt/2*k1x)*(y+dt/2*k1y);
+    var k3x=P.a*(x+dt/2*k2x)-P.b*(x+dt/2*k2x)*(y+dt/2*k2y);
+    var k3y=-P.g*(y+dt/2*k2y)+P.d*(x+dt/2*k2x)*(y+dt/2*k2y);
+    var k4x=P.a*(x+dt*k3x)-P.b*(x+dt*k3x)*(y+dt*k3y);
+    var k4y=-P.g*(y+dt*k3y)+P.d*(x+dt*k3x)*(y+dt*k3y);
+    S.x = Math.max(0.01, x+dt/6*(k1x+2*k2x+2*k3x+k4x));
+    S.y = Math.max(0.01, y+dt/6*(k1y+2*k2y+2*k3y+k4y));
+    S.t += dt;
+  }
+  if (!HIS.t.length || S.t - HIS.t[HIS.t.length-1] >= 0.06) {
+    HIS.t.push(parseFloat(S.t.toFixed(3)));
+    HIS.x.push(parseFloat(S.x.toFixed(4)));
+    HIS.y.push(parseFloat(S.y.toFixed(4)));
+    if (HIS.t.length > 800) { HIS.t.shift(); HIS.x.shift(); HIS.y.shift(); }
+  }
+}
+
+// Spawn animal
+function spawnAnimal(type) {
+  return {
+    type: type,
+    x: rng() * EC.width,
+    y: rng() * (EC.height - 60) + 20,
+    vx: (rng()-0.5) * (type==='p' ? 1.2 : 1.7),
+    vy: (rng()-0.5) * 0.7,
+    phase: rng() * Math.PI * 2
+  };
+}
+
+function syncAnimals() {
+  var eq = calcEq();
+  var xe = eq[0], ye = eq[1];
+  var np = Math.round(Math.max(4, Math.min(60, S.x/Math.max(xe,0.1)*22)));
+  var nd = Math.round(Math.max(1, Math.min(20, S.y/Math.max(ye,0.1)*8)));
+  var preys = animals.filter(function(a){return a.type==='p';});
+  var preds = animals.filter(function(a){return a.type==='d';});
+  while (preys.length < np) preys.push(spawnAnimal('p'));
+  while (preys.length > np) preys.pop();
+  while (preds.length < nd) preds.push(spawnAnimal('d'));
+  while (preds.length > nd) preds.pop();
+  animals = preys.concat(preds);
+}
+
+// Draw one rabbit at (0,0), direction dir=1 or -1
+function drawRabbit(ctx, dir) {
+  ctx.save(); ctx.scale(dir, 1);
+  // Body
+  ctx.fillStyle='#7a6018'; ctx.beginPath(); ctx.ellipse(0,0,9,5.5,0.05,0,Math.PI*2); ctx.fill();
+  // Head
+  ctx.fillStyle='#9a7820'; ctx.beginPath(); ctx.ellipse(-6,-3.5,5.5,4.5,-0.2,0,Math.PI*2); ctx.fill();
+  // Ears
+  ctx.fillStyle='#5a3e10';
+  ctx.beginPath(); ctx.ellipse(-9,-9,2.2,4.5,0.1,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-6.5,-9.5,2,4,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#cc8888';
+  ctx.beginPath(); ctx.ellipse(-9,-9,1.1,3,0.05,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-6.5,-9.5,1,2.5,0,0,Math.PI*2); ctx.fill();
+  // Eye
+  ctx.fillStyle='#0a0400'; ctx.beginPath(); ctx.arc(-5,-3.5,1.4,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.arc(-4.4,-4,0.6,0,Math.PI*2); ctx.fill();
+  // Tail
+  ctx.fillStyle='#ddd8cc'; ctx.beginPath(); ctx.arc(8.5,1,3.8,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.4)'; ctx.beginPath(); ctx.arc(8,0,2.2,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+// Draw one fox at (0,0), direction dir=1 or -1
+function drawFox(ctx, dir) {
+  ctx.save(); ctx.scale(dir, 1);
+  // Body
+  ctx.fillStyle='#8a1c0c'; ctx.beginPath(); ctx.ellipse(0,0,12,7,0.05,0,Math.PI*2); ctx.fill();
+  // Head
+  ctx.fillStyle='#aa2818'; ctx.beginPath(); ctx.ellipse(-6.5,-5.5,7,6,-0.15,0,Math.PI*2); ctx.fill();
+  // Ears
+  ctx.fillStyle='#8a1c0c';
+  ctx.beginPath(); ctx.moveTo(-12,-8); ctx.lineTo(-9.5,-19); ctx.lineTo(-6,-8); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-7,-8); ctx.lineTo(-5,-16); ctx.lineTo(-2,-8); ctx.fill();
+  ctx.fillStyle='#d06050';
+  ctx.beginPath(); ctx.moveTo(-11.2,-9); ctx.lineTo(-9.5,-17); ctx.lineTo(-7,-9); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-6.3,-9); ctx.lineTo(-5,-15); ctx.lineTo(-3,-9); ctx.fill();
+  // Eyes
+  ctx.fillStyle='#d8a010'; ctx.beginPath(); ctx.arc(-8.5,-6.5,2.8,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#060200'; ctx.beginPath(); ctx.arc(-8.5,-6.5,1.4,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(255,240,180,0.5)'; ctx.beginPath(); ctx.arc(-7.8,-7.2,0.7,0,Math.PI*2); ctx.fill();
+  // Muzzle
+  ctx.fillStyle='#e0cfc0'; ctx.beginPath(); ctx.ellipse(-4,-4,3.5,2.8,-0.1,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#222'; ctx.beginPath(); ctx.ellipse(-3.2,-3.2,0.9,0.6,0,0,Math.PI*2); ctx.fill();
+  // Tail
+  ctx.fillStyle='#8a1c0c'; ctx.beginPath(); ctx.ellipse(13,3.5,6,3,0.15,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#e8e0d0'; ctx.beginPath(); ctx.ellipse(17,3.5,3.5,2,0.1,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawScene() {
+  var W = EC.width, H = EC.height;
+  ec.clearRect(0, 0, W, H);
+
+  // Sky
+  ec.fillStyle='#03060a'; ec.fillRect(0,0,W,H*0.44);
+  ec.fillStyle='#040810'; ec.fillRect(0,H*0.22,W,H*0.26);
+
+  // Stars
+  for (var i=0; i<55; i++) {
+    var sx=((i*157.3+13)%97)/97*W, sy=((i*97.7+7)%100)/100*H*0.4;
+    var sb=0.15+((i*31)%10)*0.05;
+    ec.fillStyle='rgba(180,210,255,'+sb+')';
+    ec.beginPath(); ec.arc(sx,sy,0.5+((i*7)%4)*0.25,0,Math.PI*2); ec.fill();
+  }
+
+  // Moon
+  var mx=W-55, my=32, mr=16;
+  ec.fillStyle='#ccd8e4'; ec.beginPath(); ec.arc(mx,my,mr,0,Math.PI*2); ec.fill();
+  ec.fillStyle='#03060a'; ec.beginPath(); ec.arc(mx+8,my-4,13,0,Math.PI*2); ec.fill();
+  for (var i=1; i<=2; i++) {
+    ec.strokeStyle='rgba(200,216,232,'+(0.04*i)+')';
+    ec.lineWidth=5*i;
+    ec.beginPath(); ec.arc(mx,my,mr+6*i,0,Math.PI*2); ec.stroke();
+  }
+
+  // Ground
+  ec.fillStyle='#040d06'; ec.fillRect(0,H*0.4,W,H*0.6);
+  ec.fillStyle='#06120a'; ec.fillRect(0,H*0.52,W,H*0.48);
+  ec.fillStyle='#08180c'; ec.fillRect(0,H*0.63,W,H*0.37);
+  ec.fillStyle='#0a1e10'; ec.fillRect(0,H*0.74,W,H*0.26);
+
+  // Mountains
+  var drawMts = function(pts, fill) {
+    ec.fillStyle=fill; ec.beginPath(); ec.moveTo(0,H);
+    pts.forEach(function(p){ ec.lineTo(p[0]*W, p[1]*H); });
+    ec.lineTo(W,H); ec.closePath(); ec.fill();
+  };
+  drawMts([[0,0.62],[0.1,0.50],[0.22,0.56],[0.35,0.46],[0.48,0.53],[0.60,0.45],[0.72,0.52],[0.85,0.47],[1,0.60]],'#080f0a');
+  drawMts([[0,0.70],[0.08,0.60],[0.20,0.65],[0.33,0.57],[0.47,0.62],[0.60,0.56],[0.72,0.61],[0.85,0.58],[1,0.68]],'#0a1a0e');
+
+  // River
+  var ry=H*0.77;
+  ec.strokeStyle='#061420'; ec.lineWidth=14;
+  ec.beginPath(); ec.moveTo(0,ry+4); ec.bezierCurveTo(W*0.22,ry-10,W*0.57,ry+12,W,ry-2); ec.stroke();
+  ec.strokeStyle='#091c2e'; ec.lineWidth=8;
+  ec.beginPath(); ec.moveTo(0,ry+3); ec.bezierCurveTo(W*0.22,ry-9,W*0.57,ry+11,W,ry-3); ec.stroke();
+
+  // Trees
+  var treePts = [[0.06,0.54],[0.14,0.51],[0.28,0.49],[0.42,0.52],[0.57,0.50],[0.68,0.53],[0.82,0.51],[0.94,0.52]];
+  treePts.forEach(function(tp) {
+    var tx=tp[0]*W, ty=tp[1]*H, th=H*0.17;
+    ec.fillStyle='#1e0e06'; ec.fillRect(tx-4,ty+th*0.3,8,th*0.4);
+    [[0,-4,18,26,'#06200a'],[6,4,14,20,'#082810'],[-4,8,11,16,'#0a2e12']].forEach(function(f){
+      ec.fillStyle=f[4]; ec.beginPath(); ec.ellipse(tx+f[0],ty+f[1],f[2],f[3],0,0,Math.PI*2); ec.fill();
+    });
+  });
+
+  // Grass
+  for (var i=0; i<50; i++) {
+    var gx=(i/50)*W+(rng()-0.5)*12, gy=H*0.63+(rng()-0.5)*14;
+    var gh=7+rng()*16;
+    var hue=116+Math.round(rng()*18), sat=28+Math.round(rng()*20), lit=9+Math.round(rng()*10);
+    ec.strokeStyle='hsl('+hue+','+sat+'%,'+lit+'%)';
+    ec.lineWidth=0.9;
+    ec.beginPath(); ec.moveTo(gx,gy); ec.quadraticCurveTo(gx+(rng()-0.5)*9,gy-gh*0.5,gx+(rng()-0.5)*6,gy-gh); ec.stroke();
+  }
+
+  // Animals
+  animals.forEach(function(a) {
+    if (running) {
+      a.x += a.vx + (rng()-0.5)*0.45;
+      a.y += a.vy + (rng()-0.5)*0.28;
+      if (a.x < 10 || a.x > W-10) a.vx *= -1;
+      if (a.y < 18 || a.y > H-32) a.vy *= -1;
+      a.phase = (a.phase + 0.07) % (Math.PI*2);
+    }
+    var bob = Math.sin(a.phase) * 2;
+    var dir = a.vx >= 0 ? 1 : -1;
+    ec.save();
+    ec.translate(a.x, a.y + bob);
+    if (a.type === 'p') {
+      drawRabbit(ec, dir);
+    } else {
+      drawFox(ec, dir);
+    }
+    ec.restore();
+  });
+}
+
+// HUD update
+function updHUD() {
+  var eq = calcEq(), xe=eq[0], ye=eq[1];
+  var w = calcW(), T = calcT();
+  var Hv = calcH(S.x, S.y);
+  var H0 = calcH(P.x0, P.y0);
+  var $ = function(id){return document.getElementById(id);};
+
+  $('hx').textContent = S.x.toFixed(2);
+  $('hy').textContent = S.y.toFixed(2);
+  $('ht').textContent = S.t.toFixed(2);
+  $('hT').textContent = T > 0 ? T.toFixed(2) : '--';
+  $('hw').textContent = w > 0 ? w.toFixed(4) : '--';
+  $('mx').textContent = S.x.toFixed(1);
+  $('my').textContent = S.y.toFixed(1);
+  $('mxe').textContent = xe.toFixed(1);
+  $('mye').textContent = ye.toFixed(1);
+  $('mT').textContent = T > 0 ? T.toFixed(2) : '--';
+  $('mw').textContent = w > 0 ? w.toFixed(3) : '--';
+  $('exeq').textContent = xe.toFixed(1);
+  $('eyeq').textContent = ye.toFixed(1);
+  $('eomg').textContent = w.toFixed(4);
+  $('elam').textContent = w.toFixed(4);
+  $('eper').textContent = T.toFixed(3);
+  $('lxeq').textContent = xe.toFixed(2);
+  $('lyeq').textContent = ye.toFixed(2);
+  var w2 = P.b*P.d*xe*ye;
+  $('lomg2').textContent = w2.toFixed(4);
+  $('lomg').textContent = w.toFixed(4);
+  $('llam').textContent = w.toFixed(4);
+  $('llam2').textContent = w.toFixed(4);
+  $('lT').textContent = T.toFixed(3);
+  $('lHv').textContent = Hv.toFixed(4);
+  $('bpv').textContent = S.x.toFixed(1)+'k';
+  $('bdv').textContent = S.y.toFixed(1)+'k';
+  $('bev').textContent = xe.toFixed(1)+'k';
+  $('bhv').textContent = Hv.toFixed(3);
+  $('bp').style.width = Math.min(S.x/50*100,100)+'%';
+  $('bd').style.width = Math.min(S.y/25*100,100)+'%';
+  $('be').style.width = Math.min(xe/40*100,100)+'%';
+  var hp = Math.max(10, 100 - Math.abs((Hv-H0)/Math.max(Math.abs(H0),0.01))*800);
+  $('bh').style.width = Math.min(hp,100)+'%';
+  $('stl').innerHTML = '<b>w</b> '+w.toFixed(4)+' rad/a <b>T</b> '+T.toFixed(3)+' anos <b>x*</b> '+xe.toFixed(2)+' <b>y*</b> '+ye.toFixed(2)+' <b>H</b> '+Hv.toFixed(5)+' <b>t</b> '+S.t.toFixed(2)+'a';
+  syncAnimals();
+}
+
+// LaPlace approximation
+function lapAprox() {
+  if (HIS.t.length < 2) return [[], []];
+  var eq=calcEq(), xe=eq[0], ye=eq[1], w=calcW();
+  var t0=HIS.t[0], u0=HIS.x[0]-xe, v0=HIS.y[0]-ye;
+  var bx=P.b*xe, dy2=P.d*ye;
+  var xlap=[], ylap=[];
+  for (var i=0; i<HIS.t.length; i++) {
+    var dt=HIS.t[i]-t0;
+    xlap.push(xe + u0*Math.cos(w*dt) - (bx/w)*v0*Math.sin(w*dt));
+    ylap.push(ye + v0*Math.cos(w*dt) + (dy2/w)*u0*Math.sin(w*dt));
+  }
+  return [xlap, ylap];
+}
+
+// Chart building
+function buildChart() {
+  if (chartObj) { chartObj.destroy(); chartObj = null; }
+  var el = document.getElementById('graph');
+  var eq=calcEq(), xe=eq[0], ye=eq[1], w=calcW();
+  var sk = Math.max(1, Math.floor(HIS.t.length/240));
+  var tl=[], xl=[], yl=[];
+  for (var i=0; i<HIS.t.length; i+=sk) {
+    tl.push(HIS.t[i].toFixed(1));
+    xl.push(HIS.x[i]);
+    yl.push(HIS.y[i]);
+  }
+  var leg = document.getElementById('leg');
+  var AX = function(xt,yt){return {x:{ticks:{maxTicksLimit:8,color:'#3a5a70',font:{size:8}},grid:{color:'rgba(26,42,58,0.8)'},title:{display:true,text:xt,color:'#3a5a70',font:{size:8}}},y:{ticks:{color:'#3a5a70',font:{size:8}},grid:{color:'rgba(26,42,58,0.8)'},title:{display:true,text:yt,color:'#3a5a70',font:{size:8}}}};};
+  var GC = {responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}}};
+
+  if (tab === 't') {
+    var lap = lapAprox();
+    var ll = [];
+    for (var i=0; i<lap[0].length; i+=sk) ll.push(lap[0][i]);
+    leg.innerHTML = '<span class="leg"><span class="lsq" style="background:#00e5a0"></span>Presas x(t)</span><span class="leg"><span class="lsq" style="background:#ff3860"></span>Depredadores y(t)</span><span class="leg"><span class="lsq" style="background:#bb88ff;opacity:0.8"></span>LaPlace aprox.</span>';
+    chartObj = new Chart(el, {
+      type:'line',
+      data:{labels:tl,datasets:[
+        {label:'Presas',data:xl,borderColor:'#00e5a0',borderWidth:2,pointRadius:0,tension:0.25,fill:false},
+        {label:'Depredadores',data:yl,borderColor:'#ff3860',borderWidth:2,pointRadius:0,tension:0.25,fill:false},
+        {label:'LaPlace',data:ll,borderColor:'#bb88ff',borderWidth:1.5,borderDash:[5,4],pointRadius:0,tension:0.25,fill:false}
+      ]},
+      options:Object.assign({},GC,{scales:AX('tiempo (anos)','poblacion (miles)')})
+    });
+  } else if (tab === 'f') {
+    leg.innerHTML = '<span class="leg"><span class="lsq" style="background:#00e5a0"></span>Orbita</span><span class="leg"><span class="lsq" style="background:#ffcc00"></span>Equilibrio</span>';
+    var pts = [];
+    var cols = [];
+    for (var i=0; i<xl.length; i++) {
+      pts.push({x:xl[i], y:yl[i]});
+      var f = i/Math.max(xl.length-1,1);
+      var cr=Math.round(f*220), cg=Math.round(229-f*120), cb=Math.round(160-f*130);
+      cols.push('rgba('+cr+','+cg+','+cb+',0.78)');
+    }
+    chartObj = new Chart(el, {
+      type:'scatter',
+      data:{datasets:[
+        {data:pts,pointBackgroundColor:cols,pointRadius:2,showLine:false},
+        {data:[{x:xe,y:ye}],pointBackgroundColor:'#ffcc00',pointRadius:13,pointStyle:'star'}
+      ]},
+      options:Object.assign({},GC,{scales:AX('presas x(t)','depredadores y(t)')})
+    });
+  } else if (tab === 's') {
+    leg.innerHTML = '<span class="leg"><span class="lsq" style="background:#ff3860"></span>lam1=+jw</span><span class="leg"><span class="lsq" style="background:#33bbff"></span>lam2=-jw</span>';
+    var pw = w*1.9;
+    chartObj = new Chart(el, {
+      type:'scatter',
+      data:{datasets:[
+        {data:[{x:-pw,y:0},{x:pw,y:0}],showLine:true,borderColor:'rgba(58,90,112,0.5)',borderWidth:1,pointRadius:0},
+        {data:[{x:0,y:-pw},{x:0,y:pw}],showLine:true,borderColor:'rgba(58,90,112,0.5)',borderWidth:1,pointRadius:0},
+        {data:[{x:-pw,y:-pw},{x:0,y:-pw},{x:0,y:pw},{x:-pw,y:pw},{x:-pw,y:-pw}],showLine:true,fill:true,backgroundColor:'rgba(0,229,160,0.05)',borderColor:'transparent',pointRadius:0},
+        {data:[{x:0,y:w}],pointBackgroundColor:'#ff3860',pointRadius:15,pointStyle:'crossRot'},
+        {data:[{x:0,y:-w}],pointBackgroundColor:'#33bbff',pointRadius:15,pointStyle:'crossRot'}
+      ]},
+      options:Object.assign({},GC,{scales:AX('Re(s)','Im(s) jw')})
+    });
+  } else {
+    leg.innerHTML = '<span class="leg"><span class="lsq" style="background:#bb88ff"></span>H(x,y) integral primera</span><span class="leg"><span class="lsq" style="background:#ff3860;opacity:0.5"></span>H0 referencia</span>';
+    var He=[], H0val = calcH(P.x0, P.y0);
+    for (var i=0; i<xl.length; i++) He.push(calcH(xl[i],yl[i]));
+    chartObj = new Chart(el, {
+      type:'line',
+      data:{labels:tl,datasets:[
+        {label:'H(x,y)',data:He,borderColor:'#bb88ff',borderWidth:2,pointRadius:0,tension:0.3,fill:false},
+        {label:'H0',data:tl.map(function(){return H0val;}),borderColor:'rgba(255,56,96,0.4)',borderWidth:1,borderDash:[4,4],pointRadius:0,fill:false}
+      ]},
+      options:Object.assign({},GC,{scales:AX('tiempo (anos)','H(x,y)')})
+    });
+  }
+}
+
+function setTab(t, btn) {
+  tab = t;
+  document.querySelectorAll('.ctab').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  buildChart();
+}
+
+// Main loop
+function loop() {
+  if (!running) { rafId = null; return; }
+  rk4step(SPD);
+  frameN++;
+  drawScene();
+  updHUD();
+  if (frameN % 5 === 0) buildChart();
+  rafId = requestAnimationFrame(loop);
+}
+
+function tog() {
+  running = !running;
+  var b = document.getElementById('brun');
+  if (running) {
+    b.textContent = 'Pausar';
+    rafId = requestAnimationFrame(loop);
+  } else {
+    b.textContent = 'Iniciar';
+  }
+}
+
+function rst() {
+  var wasRunning = running;
+  running = false;
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  S = {x:P.x0, y:P.y0, t:0};
+  HIS = {t:[0], x:[P.x0], y:[P.y0]};
+  animals = [];
+  frameN = 0;
+  document.getElementById('brun').textContent = 'Iniciar';
+  syncAnimals();
+  drawScene();
+  updHUD();
+  buildChart();
+  if (wasRunning) tog();
+}
+
+function initSim() {
+  EC = document.getElementById('eco');
+  ec = EC.getContext('2d');
+  EC.width = EC.parentElement.clientWidth;
+  EC.height = 320;
+  window.addEventListener('resize', function() {
+    EC.width = EC.parentElement.clientWidth;
+    EC.height = 320;
+  });
+  syncAnimals();
+  drawScene();
+  updHUD();
+  buildChart();
+}
+</script>
+</body>
+</html>
